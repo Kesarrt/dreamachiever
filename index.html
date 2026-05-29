@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamAchiever</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background: radial-gradient(circle at top, rgba(99,102,241,0.25), transparent 28%),
+                  radial-gradient(circle at 20% 10%, rgba(14,165,233,0.14), transparent 24%),
+                  linear-gradient(180deg, #060b17 0%, #070b18 42%, #0f172a 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.45);
+    }
+    .neon-text {
+      text-shadow: 0 0 14px rgba(96, 165, 250, 0.45), 0 0 28px rgba(59, 130, 246, 0.2);
+    }
+    .pulse-ring {
+      position: absolute;
+      inset: -16px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(59,130,246,0.18), transparent 60%);
+      filter: blur(14px);
+      animation: pulse 4s ease-in-out infinite;
+      z-index: -1;
+    }
+    @keyframes progressGrow {
+      from { width: 0%; }
+      to { width: var(--progress, 0%); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.1); opacity: 0.4; }
+    }
+    .accordion-button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100">
+  <div class="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+    <header class="mb-8 rounded-3xl glass-card p-6 sm:p-8 relative overflow-hidden">
+      <div class="pulse-ring"></div>
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="space-y-3">
+          <p class="text-sm uppercase tracking-[0.3em] text-cyan-300/80">DreamAchiever • GATE DA 2027</p>
+          <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl">DreamAchiever</h1>
+          <p class="max-w-2xl text-slate-300/90 leading-7">A polished daily accountability hub for your GATE DA 2027 prep. Track streaks, log wins, build momentum, and stay aligned with the exact schedule and syllabus roadmap.</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-3xl border border-cyan-400/20 bg-slate-950/40 p-4 text-center shadow-lg shadow-cyan-500/10">
+            <p class="text-sm uppercase text-cyan-200/80">Goal</p>
+            <p class="mt-2 text-3xl font-semibold text-white">214 Days</p>
+          </div>
+          <div class="rounded-3xl border border-indigo-400/20 bg-slate-950/40 p-4 text-center shadow-lg shadow-indigo-500/10">
+            <p class="text-sm uppercase text-indigo-200/80">Today</p>
+            <p class="mt-2 text-3xl font-semibold text-white" id="todayLabel"></p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+      <div class="space-y-6">
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex flex-col gap-4 sm:items-center sm:justify-between sm:flex-row">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-cyan-300/80">Accountability</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white">End of Day Accountability</h2>
+            </div>
+            <div class="rounded-3xl bg-slate-900/80 px-4 py-3 text-sm text-slate-300 border border-slate-500/20">Time check: Ensure you log your data by 10:30 PM to preserve your sleep window!</div>
+          </div>
+
+          <div class="mt-7 space-y-5" id="formWrapper">
+            <!-- Daily Targets Checklist -->
+            <div class="space-y-4">
+              <p class="text-sm font-semibold text-slate-200">Select today's completed targets:</p>
+              <div class="grid gap-4 sm:grid-cols-3">
+                <!-- Maths Card -->
+                <div id="mathCard" class="cursor-pointer border border-slate-700/50 bg-slate-950/40 rounded-2xl p-4 transition-all duration-300 hover:border-cyan-500/40 flex flex-col justify-between">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" id="mathCheckbox" class="rounded border-slate-700 text-cyan-500 focus:ring-cyan-500/20 bg-slate-900 w-4 h-4 cursor-pointer">
+                    <label for="mathCheckbox" class="font-medium text-sm text-slate-300 cursor-pointer select-none">Maths Window</label>
+                  </div>
+                  <div id="mathInputContainer" class="hidden mt-3">
+                    <label class="block text-[11px] text-slate-400 mb-1">What topic did you cover?</label>
+                    <input type="text" id="mathTopic" placeholder="e.g. Linear Algebra matrices" class="w-full text-xs rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 outline-none focus:border-cyan-400 transition-colors">
+                  </div>
+                </div>
+
+                <!-- Main Subject Card -->
+                <div id="mainCard" class="cursor-pointer border border-slate-700/50 bg-slate-950/40 rounded-2xl p-4 transition-all duration-300 hover:border-emerald-500/40 flex flex-col justify-between">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" id="mainCheckbox" class="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500/20 bg-slate-900 w-4 h-4 cursor-pointer">
+                    <label for="mainCheckbox" class="font-medium text-sm text-slate-300 cursor-pointer select-none">Main Subject</label>
+                  </div>
+                  <div id="mainInputContainer" class="hidden mt-3">
+                    <label class="block text-[11px] text-slate-400 mb-1">What topic did you cover?</label>
+                    <input type="text" id="mainTopic" placeholder="e.g. DBMS Normalization" class="w-full text-xs rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 outline-none focus:border-emerald-400 transition-colors">
+                  </div>
+                </div>
+
+                <!-- Aptitude Card -->
+                <div id="aptCard" class="cursor-pointer border border-slate-700/50 bg-slate-950/40 rounded-2xl p-4 transition-all duration-300 hover:border-rose-500/40 flex flex-col justify-between">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" id="aptCheckbox" class="rounded border-slate-700 text-rose-500 focus:ring-rose-500/20 bg-slate-900 w-4 h-4 cursor-pointer">
+                    <label for="aptCheckbox" class="font-medium text-sm text-slate-300 cursor-pointer select-none">Aptitude</label>
+                  </div>
+                  <div id="aptInputContainer" class="hidden mt-3">
+                    <label class="block text-[11px] text-slate-400 mb-1">What topic did you cover?</label>
+                    <input type="text" id="aptTopic" placeholder="e.g. Quant percentages" class="w-full text-xs rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 outline-none focus:border-rose-400 transition-colors">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid gap-5">
+              <div>
+                <label for="achievements" class="mb-3 block text-sm font-semibold text-slate-200">What were your achievements today?</label>
+                <textarea id="achievements" rows="5" class="w-full rounded-3xl border border-slate-600/50 bg-slate-950/70 px-4 py-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 outline-none"></textarea>
+              </div>
+              <div>
+                <label for="todoNextDay" class="mb-3 block text-sm font-semibold text-slate-200">What is your to-do list for tomorrow?</label>
+                <textarea id="todoNextDay" rows="5" class="w-full rounded-3xl border border-slate-600/50 bg-slate-950/70 px-4 py-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 outline-none"></textarea>
+              </div>
+            </div>
+            <button id="submitBtn" class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 px-6 py-3 text-base font-semibold text-slate-950 transition hover:scale-[1.01] shadow-lg shadow-cyan-500/15">Submit today's log</button>
+          </div>
+
+          <div id="successCard" class="hidden rounded-3xl border border-emerald-400/15 bg-emerald-500/10 p-6 text-slate-100 shadow-lg shadow-emerald-500/10">
+            <div class="flex items-center gap-3">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">✓</div>
+              <div>
+                <p class="text-sm uppercase tracking-[0.28em] text-emerald-200/80">Logged for today</p>
+                <h3 class="mt-2 text-2xl font-semibold">Great consistency!</h3>
+              </div>
+            </div>
+            
+            <!-- Targets Summary -->
+            <div id="loggedTargetsSummary" class="mt-5 grid gap-3 sm:grid-cols-3">
+              <!-- Dynamically populated badges -->
+            </div>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-3xl bg-slate-950/70 p-4 border border-slate-600/30">
+                <p class="text-xs uppercase text-slate-400">Achievements</p>
+                <p class="mt-2 text-sm leading-6 text-slate-100" id="loggedAchievements"></p>
+              </div>
+              <div class="rounded-3xl bg-slate-950/70 p-4 border border-slate-600/30">
+                <p class="text-xs uppercase text-slate-400">Tomorrow</p>
+                <p class="mt-2 text-sm leading-6 text-slate-100" id="loggedTodo"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-indigo-300/80">Progress</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white">Streak & goal tracker</h2>
+            </div>
+            <div class="rounded-full bg-slate-900/80 px-4 py-3 text-sm text-slate-300 border border-slate-500/20"><span id="streakDisplay">0</span> day streak</div>
+          </div>
+          <div class="mt-6 rounded-3xl bg-slate-950/70 p-4 border border-slate-600/30">
+            <div class="flex items-center justify-between gap-4 text-sm text-slate-400">
+              <span>214 day goal</span>
+              <span id="progressLabel">0%</span>
+            </div>
+            <div class="mt-3 h-4 overflow-hidden rounded-full bg-slate-800">
+              <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-1000" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Completion Calendar Card -->
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-cyan-300/80">Monthly Tracker</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white" id="calendarMonthTitle">Completion Calendar</h2>
+            </div>
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-4 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.7)]"></span>
+                <span class="text-slate-300">Maths</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"></span>
+                <span class="text-slate-300">Main Subject</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.7)]"></span>
+                <span class="text-slate-300">Aptitude</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-6 overflow-x-auto">
+            <!-- Calendar Days Header -->
+            <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-400 mb-2 min-w-[300px]">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <!-- Calendar Grid -->
+            <div id="calendarGrid" class="grid grid-cols-7 gap-2 min-w-[300px]">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-cyan-300/80">History</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white">Recent logs</h2>
+            </div>
+            <div class="rounded-full bg-slate-900/80 px-4 py-2 text-xs uppercase tracking-[0.28em] text-slate-300">Last 5 days</div>
+          </div>
+          <div id="historyAccordion" class="mt-6 space-y-3"></div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-indigo-300/80">View My Schedule</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white">Daily Timetable</h2>
+            </div>
+            <span class="rounded-full bg-cyan-500/10 px-3 py-1 text-xs uppercase tracking-[0.25em] text-cyan-200">Routine</span>
+          </div>
+          <div class="mt-6 space-y-4 text-slate-200">
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">05:30 AM</p>
+              <p class="text-sm text-slate-400">Wake up</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">05:50 - 06:30 AM</p>
+              <p class="text-sm text-slate-400">Walk/cycling/light exercise</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">06:40 - 07:00 AM</p>
+              <p class="text-sm text-slate-400">Bath and freshen up</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">07:00 - 07:30 AM</p>
+              <p class="text-sm text-slate-400">Mental preparation, to-do list, settle for study</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">07:30 - 10:00 AM</p>
+              <p class="text-sm text-slate-400">Maths window (concepts + questions + notes)</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">10:00 AM - 01:00 PM</p>
+              <p class="text-sm text-slate-400">Lunch + rest / recovery</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">01:00 - 07:00 PM</p>
+              <p class="text-sm text-slate-400">Main subject study block (with short breaks included)</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">07:00 - 07:30 PM</p>
+              <p class="text-sm text-slate-400">Short revision of the day's syllabus / active recall</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">07:30 - 8:30 PM</p>
+              <p class="text-sm text-slate-400">Rest / personal time</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">08:30 - 09:30 PM</p>
+              <p class="text-sm text-slate-400">Aptitude (daily practice or lecture)</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">09:30 - 11:00 PM</p>
+              <p class="text-sm text-slate-400">Dinner + Wind-down, Active Recall Check, & DreamAchiever Logging</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-slate-100">11:00 PM</p>
+              <p class="text-sm text-slate-400">Sleep / bedtime</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm uppercase tracking-[0.28em] text-cyan-300/80">Syllabus Status</p>
+              <h2 class="mt-2 text-3xl font-semibold text-white">Execution roadmap</h2>
+            </div>
+            <span class="rounded-full bg-indigo-500/10 px-3 py-1 text-xs uppercase tracking-[0.28em] text-indigo-200">Focused</span>
+          </div>
+          <div class="mt-6 space-y-3 text-slate-200">
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-medium text-cyan-300">Rule 1</p>
+              <p class="mt-2 text-sm text-slate-300">Daily maths exposure is non-negotiable (even a few questions count).</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-medium text-cyan-300">Rule 2</p>
+              <p class="mt-2 text-sm text-slate-300">Aptitude is a daily side track.</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-medium text-cyan-300">Rule 3</p>
+              <p class="mt-2 text-sm text-slate-300">Execution matters more than constant redesign. Hard subjects are not avoided.</p>
+            </div>
+          </div>
+          <div class="mt-8 space-y-4 text-slate-200">
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">1. DBMS & Data Warehousing</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 4/10 | Math Dep: 2/10 | Size: Small-Medium | Weight: ~8 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">2. Linear Algebra</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 5/10 | Math Dep: 7/10 | Size: Medium | Weight: ~10 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">3. Programming + DSA + Algorithms</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 7-8/10 | Math Dep: 4/10 | Size: Large | Weight: ~21 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">4. Probability & Statistics</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 7/10 | Math Dep: 8/10 | Size: Large | Weight: ~16 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">5. Calculus & Optimization</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 8-9/10 | Math Dep: 10/10 | Size: Medium | Weight: ~8-10 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">6. Machine Learning</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 7-8/10 | Math Dep: 8-9/10 | Size: Medium-Large | Weight: ~8-11 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">7. Artificial Intelligence</p>
+              <p class="mt-2 text-sm text-slate-400">Complexity: 4-5/10 | Math Dep: 3/10 | Size: Medium | Weight: ~3-11 marks</p>
+            </div>
+            <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4">
+              <p class="font-semibold text-white">Side Track</p>
+              <p class="mt-2 text-sm text-slate-400">General Aptitude (Weight: ~15 marks) runs daily as a parallel side track.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Determine if Firebase is configured or if we should use LocalStorage fallback
+    const isMock = !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("YOUR_API_KEY");
+
+    let db = null;
+    if (!isMock) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+      } catch (error) {
+        console.warn("Failed to initialize Firebase, falling back to LocalStorage:", error);
+      }
+    }
+
+    const collectionName = "dream_achiever_logs";
+    const today = getDateString(new Date());
+    const yesterday = getDateString(addDays(new Date(), -1));
+
+    const todayLabel = document.getElementById("todayLabel");
+    const streakDisplay = document.getElementById("streakDisplay");
+    const progressBar = document.getElementById("progressBar");
+    const progressLabel = document.getElementById("progressLabel");
+    const formWrapper = document.getElementById("formWrapper");
+    const successCard = document.getElementById("successCard");
+    const loggedAchievements = document.getElementById("loggedAchievements");
+    const loggedTodo = document.getElementById("loggedTodo");
+    const historyAccordion = document.getElementById("historyAccordion");
+    const achievementsInput = document.getElementById("achievements");
+    const todoInput = document.getElementById("todoNextDay");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const currentDate = new Date();
+    todayLabel.textContent = `${today}`;
+
+    // Add visual indicator for Local Mode
+    if (isMock) {
+      console.log("DreamAchiever running in Local Sandbox mode (LocalStorage fallback).");
+      const header = document.querySelector("header");
+      if (header) {
+        const badge = document.createElement("div");
+        badge.className = "absolute top-4 right-4 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-300 border border-amber-500/30 shadow-sm";
+        badge.textContent = "Local Sandbox";
+        header.style.position = "relative";
+        header.appendChild(badge);
+      }
+    }
+
+    // Target Inputs / Card UI Toggles
+    function setupCardToggle(cardId, checkboxId, containerId, activeClass, inactiveClass, indicatorId) {
+      const card = document.getElementById(cardId);
+      const checkbox = document.getElementById(checkboxId);
+      const container = document.getElementById(containerId);
+      const input = container.querySelector("input");
+      const indicator = indicatorId ? document.getElementById(indicatorId) : null;
+
+      card.addEventListener("click", (e) => {
+        if (e.target === checkbox || e.target === input || e.target.tagName.toLowerCase() === "label") return;
+        checkbox.checked = !checkbox.checked;
+        handleToggle();
+      });
+
+      checkbox.addEventListener("change", handleToggle);
+
+      function handleToggle() {
+        if (checkbox.checked) {
+          container.classList.remove("hidden");
+          if (input) input.focus();
+          card.classList.add(activeClass);
+          card.classList.remove(inactiveClass);
+          if (indicator) indicator.classList.remove("hidden");
+        } else {
+          container.classList.add("hidden");
+          card.classList.remove(activeClass);
+          card.classList.add(inactiveClass);
+          if (input) input.value = ""; // clear topic if unchecked
+          if (indicator) indicator.classList.add("hidden");
+        }
+      }
+    }
+
+    // Main Form Setup
+    setupCardToggle("mathCard", "mathCheckbox", "mathInputContainer", "border-cyan-500/60", "border-slate-700/50");
+    setupCardToggle("mainCard", "mainCheckbox", "mainInputContainer", "border-emerald-500/60", "border-slate-700/50");
+    setupCardToggle("aptCard", "aptCheckbox", "aptInputContainer", "border-rose-500/60", "border-slate-700/50");
+
+    // Modal Form Setup
+    setupCardToggle("modalMathCard", "modalMathCheckbox", "modalMathInputContainer", "border-cyan-500/60", "border-slate-800", "modalMathIndicator");
+    setupCardToggle("modalMainCard", "modalMainCheckbox", "modalMainInputContainer", "border-emerald-500/60", "border-slate-800", "modalMainIndicator");
+    setupCardToggle("modalAptCard", "modalAptCheckbox", "modalAptInputContainer", "border-rose-500/60", "border-slate-800", "modalAptIndicator");
+
+    async function fetchRecentLogs() {
+      if (isMock || !db) {
+        const localLogs = JSON.parse(localStorage.getItem(collectionName) || "[]");
+        return localLogs.sort((a, b) => b.date.localeCompare(a.date));
+      }
+      try {
+        const logsQuery = query(collection(db, collectionName), orderBy("date", "desc"), limit(10));
+        const snap = await getDocs(logsQuery);
+        const docs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (a.date < b.date ? 1 : -1));
+        return docs;
+      } catch (error) {
+        console.warn("Firestore query failed, using LocalStorage fallback:", error);
+        const localLogs = JSON.parse(localStorage.getItem(collectionName) || "[]");
+        return localLogs.sort((a, b) => b.date.localeCompare(a.date));
+      }
+    }
+
+    function getDateString(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function addDays(date, amount) {
+      const copy = new Date(date.getTime());
+      copy.setDate(copy.getDate() + amount);
+      return copy;
+    }
+
+    function computeStreak(logs) {
+      if (!logs.length) return 0;
+      const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+      let streak = 0;
+      let expectedDate = sorted[sorted.length - 1].date;
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const entry = sorted[i];
+        if (entry.date === expectedDate) {
+          streak += 1;
+          expectedDate = getDateString(addDays(new Date(expectedDate), -1));
+        } else {
+          break;
+        }
+      }
+      if (sorted[sorted.length - 1].date === today && sorted[sorted.length - 1].streak) {
+        return sorted[sorted.length - 1].streak;
+      }
+      return streak;
+    }
+
+    function renderProgress(streak) {
+      streakDisplay.textContent = streak;
+      const percent = Math.min(Math.round((streak / 214) * 100), 100);
+      progressLabel.textContent = `${percent}%`;
+      progressBar.style.setProperty("--progress", `${percent}%`);
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function renderHistory(logs) {
+      const recent = logs.slice(0, 5);
+      if (!recent.length) {
+        historyAccordion.innerHTML = `<div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 p-6 text-center text-slate-400">No logs yet. Your streak will start once you submit your first End of Day accountability entry.</div>`;
+        return;
+      }
+      historyAccordion.innerHTML = recent.map((entry, index) => {
+        const detailsId = `historyDetails${index}`;
+        return `
+          <div class="rounded-3xl border border-slate-700/50 bg-slate-950/70 overflow-hidden">
+            <button class="accordion-button w-full flex items-center justify-between px-5 py-4 text-left text-slate-100 focus:outline-none" aria-expanded="false" aria-controls="${detailsId}">
+              <span>
+                <div class="text-sm uppercase tracking-[0.25em] text-slate-400">${entry.date}</div>
+                <p class="mt-2 text-lg font-semibold">Streak Day ${entry.streak}</p>
+              </span>
+              <span class="text-slate-400">+</span>
+            </button>
+            <div id="${detailsId}" class="hidden border-t border-slate-800/80 bg-slate-950/90 px-5 py-4 text-slate-300">
+              <div class="mb-4">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Targets Completed</p>
+                <div class="flex flex-wrap gap-2">
+                  ${entry.maths_completed && entry.maths_topic ? `<span class="px-2.5 py-1 text-xs rounded-full border border-cyan-400/20 bg-cyan-500/10 text-cyan-300">Maths: ${escapeHtml(entry.maths_topic)}</span>` : ''}
+                  ${entry.main_completed && entry.main_topic ? `<span class="px-2.5 py-1 text-xs rounded-full border border-emerald-400/20 bg-emerald-500/10 text-emerald-300">Main: ${escapeHtml(entry.main_topic)}</span>` : ''}
+                  ${entry.aptitude_completed && entry.aptitude_topic ? `<span class="px-2.5 py-1 text-xs rounded-full border border-rose-400/20 bg-rose-500/10 text-rose-300">Aptitude: ${escapeHtml(entry.aptitude_topic)}</span>` : ''}
+                  ${!(entry.maths_completed || entry.main_completed || entry.aptitude_completed) ? `<span class="text-xs text-slate-500 italic">None completed</span>` : ''}
+                </div>
+              </div>
+              <p class="font-medium text-slate-100">Achievements</p>
+              <p class="mt-2 text-sm leading-7">${escapeHtml(entry.achievements)}</p>
+              <p class="mt-4 font-medium text-slate-100">Tomorrow</p>
+              <p class="mt-2 text-sm leading-7">${escapeHtml(entry.todo_next_day)}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+      historyAccordion.querySelectorAll(".accordion-button").forEach(button => {
+        button.addEventListener("click", () => {
+          const targetId = button.getAttribute("aria-controls");
+          const panel = document.getElementById(targetId);
+          const expanded = button.getAttribute("aria-expanded") === "true";
+          button.setAttribute("aria-expanded", String(!expanded));
+          button.querySelector("span:last-child").textContent = expanded ? "+" : "–";
+          panel.classList.toggle("hidden");
+        });
+      });
+    }
+
+    function escapeHtml(value) {
+      if (!value) return "<span class='text-slate-500'>No content</span>";
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br />");
+    }
+
+    function renderCalendar(logs) {
+      const calendarGrid = document.getElementById("calendarGrid");
+      const calendarMonthTitle = document.getElementById("calendarMonthTitle");
+      
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth(); // 0-indexed
+      
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      
+      calendarMonthTitle.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+      
+      // Get first day of the month
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const startingDay = firstDay.getDay();
+      
+      // Get number of days in the month
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+      
+      calendarGrid.innerHTML = "";
+      
+      // Render offset cells
+      for (let i = 0; i < startingDay; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "aspect-square rounded-2xl bg-slate-950/10 border border-transparent";
+        calendarGrid.appendChild(emptyCell);
+      }
+      
+      // Render days
+      for (let day = 1; day <= totalDays; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayLog = logs.find(log => log.date === dateStr);
+        
+        const cell = document.createElement("div");
+        cell.className = "aspect-square rounded-2xl border bg-slate-950/50 p-2 flex flex-col justify-between items-center transition-all duration-300 relative group select-none";
+        
+        const isToday = dateStr === today;
+        if (isToday) {
+          cell.className += " border-indigo-500/70 ring-1 ring-indigo-500/30";
+        } else {
+          cell.className += " border-slate-800/80 hover:border-slate-600/60";
+        }
+        
+        const dayNum = document.createElement("span");
+        dayNum.className = `text-[11px] sm:text-xs font-semibold ${isToday ? "text-indigo-300" : "text-slate-300"}`;
+        dayNum.textContent = day;
+        cell.appendChild(dayNum);
+        
+        const dotsContainer = document.createElement("div");
+        dotsContainer.className = "flex gap-1 justify-center items-center mt-1";
+        
+        const targetConfig = [
+          {
+            completed: dayLog ? (dayLog.maths_completed && !!dayLog.maths_topic) : false,
+            activeColor: "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]",
+            inactiveColor: "border border-slate-700/80 bg-slate-950/40"
+          },
+          {
+            completed: dayLog ? (dayLog.main_completed && !!dayLog.main_topic) : false,
+            activeColor: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]",
+            inactiveColor: "border border-slate-700/80 bg-slate-950/40"
+          },
+          {
+            completed: dayLog ? (dayLog.aptitude_completed && !!dayLog.aptitude_topic) : false,
+            activeColor: "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]",
+            inactiveColor: "border border-slate-700/80 bg-slate-950/40"
+          }
+        ];
+        
+        targetConfig.forEach(cfg => {
+          const dot = document.createElement("span");
+          dot.className = `inline-block w-1.5 h-1.5 rounded-full transition-all duration-300 ${cfg.completed ? cfg.activeColor : cfg.inactiveColor}`;
+          dotsContainer.appendChild(dot);
+        });
+        
+        cell.appendChild(dotsContainer);
+        
+        cell.style.cursor = "pointer";
+        cell.className += " hover:scale-[1.03] hover:shadow-lg shadow-indigo-500/5";
+        
+        if (dayLog) {
+          cell.addEventListener("click", () => {
+            openInspectModal(dayLog);
+          });
+        } else {
+          cell.className += " opacity-60";
+          cell.addEventListener("click", () => {
+            openInspectModal({
+              date: dateStr,
+              unlogged: true
+            });
+          });
+        }
+        
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    function parseDateLocal(dateStr) {
+      const parts = dateStr.split("-");
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
+    function updateStreaksInList(logs) {
+      // Sort ascending by date
+      const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+      
+      for (let i = 0; i < sorted.length; i++) {
+        if (i === 0) {
+          sorted[i].streak = 1;
+        } else {
+          const prev = sorted[i - 1];
+          const prevDate = parseDateLocal(prev.date);
+          const nextDayOfPrev = getDateString(addDays(prevDate, 1));
+          
+          if (sorted[i].date === nextDayOfPrev) {
+            sorted[i].streak = prev.streak + 1;
+          } else {
+            sorted[i].streak = 1;
+          }
+        }
+      }
+      return sorted;
+    }
+
+    function openInspectModal(entry) {
+      const modal = document.getElementById("inspectModal");
+      const dateLabel = document.getElementById("inspectDateLabel");
+      const title = document.getElementById("inspectTitle");
+      const hiddenDate = document.getElementById("inspectDate");
+      
+      const achievementsInput = document.getElementById("modalAchievements");
+      const todoInput = document.getElementById("modalTodo");
+      
+      const mathCheckbox = document.getElementById("modalMathCheckbox");
+      const mathTopic = document.getElementById("modalMathTopic");
+      const mathContainer = document.getElementById("modalMathInputContainer");
+      const mathCard = document.getElementById("modalMathCard");
+      const mathIndicator = document.getElementById("modalMathIndicator");
+
+      const mainCheckbox = document.getElementById("modalMainCheckbox");
+      const mainTopic = document.getElementById("modalMainTopic");
+      const mainContainer = document.getElementById("modalMainInputContainer");
+      const mainCard = document.getElementById("modalMainCard");
+      const mainIndicator = document.getElementById("modalMainIndicator");
+
+      const aptCheckbox = document.getElementById("modalAptCheckbox");
+      const aptTopic = document.getElementById("modalAptTopic");
+      const aptContainer = document.getElementById("modalAptInputContainer");
+      const aptCard = document.getElementById("modalAptCard");
+      const aptIndicator = document.getElementById("modalAptIndicator");
+
+      hiddenDate.value = entry.date;
+      dateLabel.textContent = entry.date;
+      
+      if (entry.unlogged) {
+        title.textContent = "Log Details (New Entry)";
+        achievementsInput.value = "";
+        todoInput.value = "";
+        
+        // Reset maths target
+        mathCheckbox.checked = false;
+        mathTopic.value = "";
+        mathContainer.classList.add("hidden");
+        mathCard.classList.add("border-slate-800");
+        mathCard.classList.remove("border-cyan-500/60");
+        mathIndicator.classList.add("hidden");
+        
+        // Reset main subject target
+        mainCheckbox.checked = false;
+        mainTopic.value = "";
+        mainContainer.classList.add("hidden");
+        mainCard.classList.add("border-slate-800");
+        mainCard.classList.remove("border-emerald-500/60");
+        mainIndicator.classList.add("hidden");
+        
+        // Reset aptitude target
+        aptCheckbox.checked = false;
+        aptTopic.value = "";
+        aptContainer.classList.add("hidden");
+        aptCard.classList.add("border-slate-800");
+        aptCard.classList.remove("border-rose-500/60");
+        aptIndicator.classList.add("hidden");
+      } else {
+        title.textContent = `Log Details (Streak Day ${entry.streak || 0})`;
+        achievementsInput.value = entry.achievements || "";
+        todoInput.value = entry.todo_next_day || "";
+        
+        // Pre-populate Maths target
+        if (entry.maths_completed && entry.maths_topic) {
+          mathCheckbox.checked = true;
+          mathTopic.value = entry.maths_topic;
+          mathContainer.classList.remove("hidden");
+          mathCard.classList.remove("border-slate-800");
+          mathCard.classList.add("border-cyan-500/60");
+          mathIndicator.classList.remove("hidden");
+        } else {
+          mathCheckbox.checked = false;
+          mathTopic.value = "";
+          mathContainer.classList.add("hidden");
+          mathCard.classList.add("border-slate-800");
+          mathCard.classList.remove("border-cyan-500/60");
+          mathIndicator.classList.add("hidden");
+        }
+
+        // Pre-populate Main Subject target
+        if (entry.main_completed && entry.main_topic) {
+          mainCheckbox.checked = true;
+          mainTopic.value = entry.main_topic;
+          mainContainer.classList.remove("hidden");
+          mainCard.classList.remove("border-slate-800");
+          mainCard.classList.add("border-emerald-500/60");
+          mainIndicator.classList.remove("hidden");
+        } else {
+          mainCheckbox.checked = false;
+          mainTopic.value = "";
+          mainContainer.classList.add("hidden");
+          mainCard.classList.add("border-slate-800");
+          mainCard.classList.remove("border-emerald-500/60");
+          mainIndicator.classList.add("hidden");
+        }
+
+        // Pre-populate Aptitude target
+        if (entry.aptitude_completed && entry.aptitude_topic) {
+          aptCheckbox.checked = true;
+          aptTopic.value = entry.aptitude_topic;
+          aptContainer.classList.remove("hidden");
+          aptCard.classList.remove("border-slate-800");
+          aptCard.classList.add("border-rose-500/60");
+          aptIndicator.classList.remove("hidden");
+        } else {
+          aptCheckbox.checked = false;
+          aptTopic.value = "";
+          aptContainer.classList.add("hidden");
+          aptCard.classList.add("border-slate-800");
+          aptCard.classList.remove("border-rose-500/60");
+          aptIndicator.classList.add("hidden");
+        }
+      }
+      
+      modal.classList.remove("hidden");
+      // Trigger browser reflow
+      modal.offsetHeight;
+      modal.classList.remove("opacity-0");
+      modal.querySelector(".glass-card").classList.remove("scale-95");
+      modal.querySelector(".glass-card").classList.add("scale-100");
+    }
+    
+    function closeInspectModal() {
+      const modal = document.getElementById("inspectModal");
+      modal.classList.add("opacity-0");
+      modal.querySelector(".glass-card").classList.remove("scale-100");
+      modal.querySelector(".glass-card").classList.add("scale-95");
+      
+      setTimeout(() => {
+        modal.classList.add("hidden");
+      }, 300);
+    }
+
+    async function submitInspectLog(e) {
+      e.preventDefault();
+      
+      const targetDate = document.getElementById("inspectDate").value;
+      const achievements = document.getElementById("modalAchievements").value.trim();
+      const todoNextDay = document.getElementById("modalTodo").value.trim();
+      
+      if (!achievements || !todoNextDay) {
+        alert("Please fill in achievements and the to-do list before saving.");
+        return;
+      }
+
+      // Check modal targets
+      const mathCheckbox = document.getElementById("modalMathCheckbox");
+      const mathTopicInput = document.getElementById("modalMathTopic");
+      const maths_completed = mathCheckbox.checked && !!mathTopicInput.value.trim();
+      const maths_topic = maths_completed ? mathTopicInput.value.trim() : "";
+
+      const mainCheckbox = document.getElementById("modalMainCheckbox");
+      const mainTopicInput = document.getElementById("modalMainTopic");
+      const main_completed = mainCheckbox.checked && !!mainTopicInput.value.trim();
+      const main_topic = main_completed ? mainTopicInput.value.trim() : "";
+
+      const aptCheckbox = document.getElementById("modalAptCheckbox");
+      const aptTopicInput = document.getElementById("modalAptTopic");
+      const aptitude_completed = aptCheckbox.checked && !!aptTopicInput.value.trim();
+      const aptitude_topic = aptitude_completed ? aptTopicInput.value.trim() : "";
+
+      // Validate checkboxes
+      if (mathCheckbox.checked && !maths_completed) {
+        alert("Please specify what topic you covered in Maths, or uncheck it.");
+        return;
+      }
+      if (mainCheckbox.checked && !main_completed) {
+        alert("Please specify what topic you covered in your Main Subject, or uncheck it.");
+        return;
+      }
+      if (aptCheckbox.checked && !aptitude_completed) {
+        alert("Please specify what topic you covered in Aptitude, or uncheck it.");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveInspectBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      // Fetch all logs to recalculate streaks after saving
+      const allLogs = await fetchRecentLogs();
+      
+      // Update targetLog data
+      const targetLog = {
+        date: targetDate,
+        achievements,
+        todo_next_day: todoNextDay,
+        streak: 1, // Will be updated by updateStreaksInList
+        maths_completed,
+        maths_topic,
+        main_completed,
+        main_topic,
+        aptitude_completed,
+        aptitude_topic
+      };
+
+      const existingIndex = allLogs.findIndex(entry => entry.date === targetDate);
+      if (existingIndex > -1) {
+        allLogs[existingIndex] = targetLog;
+      } else {
+        allLogs.push(targetLog);
+      }
+
+      const updatedLogs = updateStreaksInList(allLogs);
+
+      if (isMock || !db) {
+        localStorage.setItem(collectionName, JSON.stringify(updatedLogs));
+      } else {
+        try {
+          // In Firebase, write the main document
+          const entryRef = doc(db, collectionName, targetDate);
+          await setDoc(entryRef, targetLog);
+          
+          // And also write updated streak values for subsequent logs
+          const index = updatedLogs.findIndex(log => log.date === targetDate);
+          for (let i = index; i < updatedLogs.length; i++) {
+            const docRef = doc(db, collectionName, updatedLogs[i].date);
+            await setDoc(docRef, updatedLogs[i]);
+          }
+        } catch (error) {
+          console.error("Firestore submit failed, saving to LocalStorage instead:", error);
+          localStorage.setItem(collectionName, JSON.stringify(updatedLogs));
+        }
+      }
+
+      await loadApp();
+      closeInspectModal();
+      
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save Log Details";
+    }
+
+    document.getElementById("inspectForm").addEventListener("submit", submitInspectLog);
+    document.getElementById("closeInspectBtn").addEventListener("click", closeInspectModal);
+    document.getElementById("inspectModal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("inspectModal")) {
+        closeInspectModal();
+      }
+    });
+
+    async function loadApp() {
+      const logs = await fetchRecentLogs();
+      const todayLog = logs.find(entry => entry.date === today);
+      const currentStreak = computeStreak(logs);
+      renderProgress(currentStreak);
+
+      const displayStreak = todayLog ? todayLog.streak : currentStreak;
+      streakDisplay.textContent = displayStreak;
+      if (todayLog) {
+        showSuccessCard(todayLog);
+      } else {
+        formWrapper.classList.remove("hidden");
+        successCard.classList.add("hidden");
+      }
+      renderHistory(logs);
+      renderCalendar(logs);
+    }
+
+    function showSuccessCard(entry) {
+      formWrapper.classList.add("hidden");
+      successCard.classList.remove("hidden");
+      loggedAchievements.innerHTML = escapeHtml(entry.achievements);
+      loggedTodo.innerHTML = escapeHtml(entry.todo_next_day);
+
+      const targetsContainer = document.getElementById("loggedTargetsSummary");
+      targetsContainer.innerHTML = "";
+
+      const subjects = [
+        { key: "maths", label: "Maths Window", colorClass: "border-cyan-400/20 bg-cyan-500/10 text-cyan-300" },
+        { key: "main", label: "Main Subject", colorClass: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300" },
+        { key: "aptitude", label: "Aptitude", colorClass: "border-rose-400/20 bg-rose-500/10 text-rose-300" }
+      ];
+
+      let completedCount = 0;
+      subjects.forEach(sub => {
+        const completed = entry[`${sub.key}_completed`] && entry[`${sub.key}_topic`]?.trim();
+        if (completed) {
+          completedCount++;
+          const topic = entry[`${sub.key}_topic`].trim();
+          targetsContainer.innerHTML += `
+            <div class="rounded-3xl border ${sub.colorClass} p-4 shadow-lg">
+              <p class="text-xs uppercase opacity-85">${sub.label}</p>
+              <p class="mt-2 text-sm font-semibold leading-5">${escapeHtml(topic)}</p>
+            </div>
+          `;
+        }
+      });
+
+      if (completedCount === 0) {
+        targetsContainer.innerHTML = `
+          <div class="col-span-3 rounded-3xl border border-slate-700/50 bg-slate-950/70 p-4 text-center text-slate-400 text-sm">
+            No specific targets completed today.
+          </div>
+        `;
+      }
+    }
+
+    async function submitLog() {
+      const achievements = achievementsInput.value.trim();
+      const todoNextDay = todoInput.value.trim();
+      if (!achievements || !todoNextDay) {
+        alert("Please fill in both achievements and the to-do list before submitting.");
+        return;
+      }
+
+      // Check targets
+      const mathCheckbox = document.getElementById("mathCheckbox");
+      const mathTopicInput = document.getElementById("mathTopic");
+      const maths_completed = mathCheckbox.checked && !!mathTopicInput.value.trim();
+      const maths_topic = maths_completed ? mathTopicInput.value.trim() : "";
+
+      const mainCheckbox = document.getElementById("mainCheckbox");
+      const mainTopicInput = document.getElementById("mainTopic");
+      const main_completed = mainCheckbox.checked && !!mainTopicInput.value.trim();
+      const main_topic = main_completed ? mainTopicInput.value.trim() : "";
+
+      const aptCheckbox = document.getElementById("aptCheckbox");
+      const aptTopicInput = document.getElementById("aptTopic");
+      const aptitude_completed = aptCheckbox.checked && !!aptTopicInput.value.trim();
+      const aptitude_topic = aptitude_completed ? aptTopicInput.value.trim() : "";
+
+      // Validate checkboxes
+      if (mathCheckbox.checked && !maths_completed) {
+        alert("Please specify what topic you covered in Maths, or uncheck it.");
+        return;
+      }
+      if (mainCheckbox.checked && !main_completed) {
+        alert("Please specify what topic you covered in your Main Subject, or uncheck it.");
+        return;
+      }
+      if (aptCheckbox.checked && !aptitude_completed) {
+        alert("Please specify what topic you covered in Aptitude, or uncheck it.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+
+      const allLogs = await fetchRecentLogs();
+      
+      const logData = {
+        date: today,
+        achievements,
+        todo_next_day: todoNextDay,
+        streak: 1, // Recalculated below
+        maths_completed,
+        maths_topic,
+        main_completed,
+        main_topic,
+        aptitude_completed,
+        aptitude_topic
+      };
+
+      const existingIndex = allLogs.findIndex(entry => entry.date === today);
+      if (existingIndex > -1) {
+        allLogs[existingIndex] = logData;
+      } else {
+        allLogs.push(logData);
+      }
+
+      const updatedLogs = updateStreaksInList(allLogs);
+      const todayLogItem = updatedLogs.find(entry => entry.date === today);
+      const computedNewStreak = todayLogItem ? todayLogItem.streak : 1;
+
+      if (isMock || !db) {
+        localStorage.setItem(collectionName, JSON.stringify(updatedLogs));
+      } else {
+        try {
+          const entryRef = doc(db, collectionName, today);
+          await setDoc(entryRef, logData);
+
+          const index = updatedLogs.findIndex(log => log.date === today);
+          for (let i = index; i < updatedLogs.length; i++) {
+            const docRef = doc(db, collectionName, updatedLogs[i].date);
+            await setDoc(docRef, updatedLogs[i]);
+          }
+        } catch (error) {
+          console.error("Firestore submit failed, saving to LocalStorage instead:", error);
+          localStorage.setItem(collectionName, JSON.stringify(updatedLogs));
+        }
+      }
+
+      await loadApp();
+      achievementsInput.value = "";
+      todoInput.value = "";
+      
+      // Reset targets
+      mathCheckbox.checked = false;
+      mathTopicInput.value = "";
+      document.getElementById("mathInputContainer").classList.add("hidden");
+      document.getElementById("mathCard").classList.remove("border-cyan-500/60");
+      document.getElementById("mathCard").classList.add("border-slate-700/50");
+
+      mainCheckbox.checked = false;
+      mainTopicInput.value = "";
+      document.getElementById("mainInputContainer").classList.add("hidden");
+      document.getElementById("mainCard").classList.remove("border-emerald-500/60");
+      document.getElementById("mainCard").classList.add("border-slate-700/50");
+
+      aptCheckbox.checked = false;
+      aptTopicInput.value = "";
+      document.getElementById("aptInputContainer").classList.add("hidden");
+      document.getElementById("aptCard").classList.remove("border-rose-500/60");
+      document.getElementById("aptCard").classList.add("border-slate-700/50");
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit today's log";
+      renderProgress(computedNewStreak);
+      streakDisplay.textContent = computedNewStreak;
+    }
+
+    submitBtn.addEventListener("click", submitLog);
+    loadApp().catch(error => {
+      console.error(error);
+      alert("Unable to load DreamAchiever data. Check your config or connection.");
+    });
+  </script>
+
+  <!-- Inspect Day Modal -->
+  <div id="inspectModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+    <div class="glass-card w-full max-w-lg rounded-[2rem] p-6 sm:p-8 transform scale-95 transition-all duration-300 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button id="closeInspectBtn" class="absolute top-6 right-6 text-slate-400 hover:text-white text-2xl font-bold focus:outline-none">&times;</button>
+      
+      <p class="text-sm uppercase tracking-[0.25em] text-cyan-300/80" id="inspectDateLabel">Date</p>
+      <h3 class="mt-2 text-3xl font-semibold text-white" id="inspectTitle">Log Details</h3>
+      
+      <form id="inspectForm" class="mt-6 space-y-5">
+        <input type="hidden" id="inspectDate" />
+        
+        <!-- Daily Targets Checklist (Modal version) -->
+        <div class="space-y-3">
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Targets Completed</p>
+          <div class="grid gap-3">
+            <!-- Maths Card (Modal) -->
+            <div id="modalMathCard" class="cursor-pointer border border-slate-800 bg-slate-950/40 rounded-xl p-3 transition-all hover:border-cyan-500/40">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="modalMathCheckbox" class="rounded border-slate-700 text-cyan-500 bg-slate-900 w-4 h-4 cursor-pointer">
+                  <label for="modalMathCheckbox" class="font-medium text-xs text-slate-300 cursor-pointer select-none">Maths Window</label>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.7)] hidden" id="modalMathIndicator"></span>
+              </div>
+              <div id="modalMathInputContainer" class="hidden mt-2">
+                <input type="text" id="modalMathTopic" placeholder="Topic covered..." class="w-full text-xs rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 outline-none focus:border-cyan-400">
+              </div>
+            </div>
+
+            <!-- Main Subject Card (Modal) -->
+            <div id="modalMainCard" class="cursor-pointer border border-slate-800 bg-slate-950/40 rounded-xl p-3 transition-all hover:border-emerald-500/40">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="modalMainCheckbox" class="rounded border-slate-700 text-emerald-500 bg-slate-900 w-4 h-4 cursor-pointer">
+                  <label for="modalMainCheckbox" class="font-medium text-xs text-slate-300 cursor-pointer select-none">Main Subject</label>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] hidden" id="modalMainIndicator"></span>
+              </div>
+              <div id="modalMainInputContainer" class="hidden mt-2">
+                <input type="text" id="modalMainTopic" placeholder="Topic covered..." class="w-full text-xs rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 outline-none focus:border-emerald-400">
+              </div>
+            </div>
+
+            <!-- Aptitude Card (Modal) -->
+            <div id="modalAptCard" class="cursor-pointer border border-slate-800 bg-slate-950/40 rounded-xl p-3 transition-all hover:border-rose-500/40">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="modalAptCheckbox" class="rounded border-slate-700 text-rose-500 bg-slate-900 w-4 h-4 cursor-pointer">
+                  <label for="modalAptCheckbox" class="font-medium text-xs text-slate-300 cursor-pointer select-none">Aptitude</label>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.7)] hidden" id="modalAptIndicator"></span>
+              </div>
+              <div id="modalAptInputContainer" class="hidden mt-2">
+                <input type="text" id="modalAptTopic" placeholder="Topic covered..." class="w-full text-xs rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 outline-none focus:border-rose-400">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-800" />
+
+        <!-- Accomplishments & Todo -->
+        <div class="space-y-3">
+          <div>
+            <label for="modalAchievements" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Achievements</label>
+            <textarea id="modalAchievements" rows="3" placeholder="What did you achieve on this day?" class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 outline-none"></textarea>
+          </div>
+          <div>
+            <label for="modalTodo" class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Tomorrow's Todo Plan</label>
+            <textarea id="modalTodo" rows="3" placeholder="What was your plan for the next day?" class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 outline-none"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" id="saveInspectBtn" class="w-full inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:scale-[1.01] shadow-lg shadow-cyan-500/10">Save Log Details</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
