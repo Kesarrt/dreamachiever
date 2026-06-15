@@ -195,6 +195,51 @@ document.addEventListener("DOMContentLoaded", () => {
   renderDashboard();
 });
 
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('[PWA] Service Worker registered scope:', reg.scope))
+      .catch(err => console.error('[PWA] Service Worker registration failed:', err));
+  });
+}
+
+// PWA Install Prompt Controller
+let deferredPrompt = null;
+const installBtn = document.getElementById("btn-install-app");
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // Prevent mobile browsers from triggering automatic prompts
+  e.preventDefault();
+  // Cache the install prompt event
+  deferredPrompt = e;
+  // Make the install button visible
+  if (installBtn) {
+    installBtn.classList.remove('hidden');
+  }
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    // Trigger standard browser install overlay
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`[PWA] Install user choice outcome: ${outcome}`);
+    // Clear prompt state and hide button
+    deferredPrompt = null;
+    installBtn.classList.add('hidden');
+  });
+}
+
+window.addEventListener('appinstalled', (e) => {
+  console.log('[PWA] Application successfully installed.');
+  if (installBtn) {
+    installBtn.classList.add('hidden');
+  }
+  deferredPrompt = null;
+});
+
 // Load state from local storage
 function loadState() {
   const saved = localStorage.getItem(STORAGE_KEY);
