@@ -8,7 +8,7 @@ const SUBJECT_BLOCKS = [
     id: "la",
     name: "Linear Algebra",
     start: "2026-06-01", // Represented in calendar starting early June
-    end: "2026-06-20",
+    end: "2026-06-30",
     color: "#10b981", // Emerald
     colorRgb: "16, 185, 129",
     desc: "Matrices, Linear Systems, Eigenvalues & Eigenvectors",
@@ -23,8 +23,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "mock-analysis",
     name: "Mock Analysis",
-    start: "2026-06-21",
-    end: "2026-06-21",
+    start: "2026-07-02",
+    end: "2026-07-02",
     color: "#3b82f6", // Blue
     colorRgb: "59, 130, 246",
     desc: "Analysis of diagnostic mock test & preparation baseline",
@@ -37,8 +37,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "pdsa",
     name: "PDSA",
-    start: "2026-06-22",
-    end: "2026-07-14",
+    start: "2026-07-03",
+    end: "2026-07-25",
     color: "#06b6d4", // Cyan
     colorRgb: "6, 182, 212",
     desc: "Programming in Python, Data Structures & Algorithms",
@@ -53,8 +53,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "dbms",
     name: "DBMS + Data Warehousing",
-    start: "2026-07-15",
-    end: "2026-08-01",
+    start: "2026-07-27",
+    end: "2026-08-13",
     color: "#f59e0b", // Amber
     colorRgb: "245, 158, 11",
     desc: "ER Model, Relational Algebra, SQL, Normalization, DWH Basics",
@@ -69,8 +69,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "calc",
     name: "Calculus & Optimization",
-    start: "2026-08-02",
-    end: "2026-08-22",
+    start: "2026-08-15",
+    end: "2026-09-04",
     color: "#ec4899", // Pink
     colorRgb: "236, 72, 153",
     desc: "Limits, Continuity, Derivatives, Maxima/Minima, Optimization",
@@ -85,8 +85,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "ai",
     name: "AI + Aptitude",
-    start: "2026-08-23",
-    end: "2026-09-02",
+    start: "2026-09-06",
+    end: "2026-09-16",
     color: "#e11d48", // Rose
     colorRgb: "225, 29, 72",
     desc: "Search algorithms (Heuristic, Adversarial), General Aptitude",
@@ -100,8 +100,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "stats",
     name: "Probability & Statistics",
-    start: "2026-09-03",
-    end: "2026-10-03",
+    start: "2026-09-18",
+    end: "2026-10-18",
     color: "#8b5cf6", // Purple/Violet
     colorRgb: "139, 92, 246",
     desc: "Conditional Prob, Random Variables, Distributions, Estimation & Testing",
@@ -116,8 +116,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "ml",
     name: "Machine Learning",
-    start: "2026-10-04",
-    end: "2026-10-30",
+    start: "2026-10-20",
+    end: "2026-11-15",
     color: "#14b8a6", // Teal
     colorRgb: "20, 184, 166",
     desc: "Linear/Logistic Regression, SVM, Decision Trees, Clustering, PCA, Neural Networks",
@@ -132,8 +132,8 @@ const SUBJECT_BLOCKS = [
   {
     id: "revision",
     name: "Revision Phase",
-    start: "2026-10-31",
-    end: "2026-12-11",
+    start: "2026-11-17",
+    end: "2026-12-28",
     color: "#6366f1", // Indigo
     colorRgb: "99, 102, 241",
     desc: "Formula revision, PYQs, Mock analysis & Full length exams",
@@ -149,9 +149,60 @@ const SUBJECT_BLOCKS = [
 // Leave Blocks Configuration
 const LEAVES = [
   {
+    start: "2026-07-01",
+    end: "2026-07-01",
+    name: "Linear Algebra: Rest Day",
+    subjectId: "la",
+    subjectName: "Linear Algebra"
+  },
+  {
+    start: "2026-07-26",
+    end: "2026-07-26",
+    name: "PDSA: Rest Day",
+    subjectId: "pdsa",
+    subjectName: "PDSA"
+  },
+  {
+    start: "2026-08-14",
+    end: "2026-08-14",
+    name: "DBMS: Rest Day",
+    subjectId: "dbms",
+    subjectName: "DBMS + Data Warehousing"
+  },
+  {
+    start: "2026-09-05",
+    end: "2026-09-05",
+    name: "Calculus: Rest Day",
+    subjectId: "calc",
+    subjectName: "Calculus & Optimization"
+  },
+  {
+    start: "2026-09-17",
+    end: "2026-09-17",
+    name: "AI: Rest Day",
+    subjectId: "ai",
+    subjectName: "AI + Aptitude"
+  },
+  {
     start: "2026-09-04",
     end: "2026-09-08",
-    name: "Krishna Janmashtami / Family Function"
+    name: "Krishna Janmashtami / Family Function",
+    subjectId: "calc",
+    subjectName: "Calculus & Optimization"
+  },
+  {
+    start: "2026-10-19",
+    end: "2026-10-19",
+    name: "Probability & Statistics: Rest Day",
+    subjectId: "stats",
+    subjectName: "Probability & Statistics"
+  },
+  {
+    start: "2026-11-16",
+    end: "2026-11-16",
+    name: "Machine Learning: Rest Day",
+    subjectId: "ml",
+    subjectName: "Machine Learning"
   }
 ];
 
@@ -410,9 +461,9 @@ function getDayDetails(date) {
     if (dateStr >= leave.start && dateStr <= leave.end) {
       return {
         type: "leave",
-        subjectId: "stats", // Falls within statistics range
-        subjectName: "Probability & Statistics",
-        label: "Krishna Janmashtami / Family Function",
+        subjectId: leave.subjectId || null,
+        subjectName: leave.subjectName || "Leave/Rest",
+        label: leave.name,
         colorClass: "day-purple",
         borderColor: "#a855f7", // Purple accent
         colorRgb: "168, 85, 247",
@@ -524,22 +575,30 @@ function updateMetrics() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // Total schedule timeline parameters: 22 Jun 2026 to 11 Dec 2026
-  const startTracker = new Date("2026-06-22");
-  const endTracker = new Date("2026-12-11");
-  const totalSyllabusDays = Math.round((new Date("2026-10-30") - startTracker) / (1000 * 60 * 60 * 24)) + 1; // PDSA to ML end
+  // Get dynamic dates from SUBJECT_BLOCKS config
+  const firstBlock = SUBJECT_BLOCKS[0];
+  const lastStudyBlock = SUBJECT_BLOCKS.find(sub => sub.id === "ml");
+  const revisionBlock = SUBJECT_BLOCKS.find(sub => sub.id === "revision");
+
+  const startTracker = parseDate(firstBlock.start);
+  const endTracker = parseDate(revisionBlock.end);
+  const endSyllabus = parseDate(lastStudyBlock.end);
+  const startRevision = parseDate(revisionBlock.start);
+  const endRevision = parseDate(revisionBlock.end);
+
+  const totalSyllabusDays = Math.round((endSyllabus - startTracker) / (1000 * 60 * 60 * 24)) + 1;
 
   let syllabusDaysPassed = 0;
   let totalDaysPassed = 0;
   let totalDaysRemaining = 0;
 
-  // Iterate from Jun 22 to Dec 11
+  // Iterate from dynamic start to end of schedule
   let current = new Date(startTracker);
   while (current <= endTracker) {
     const currentStr = formatDateStr(current);
     const completed = isDayCompleted(current, currentStr);
 
-    if (current <= new Date("2026-10-30")) {
+    if (current <= endSyllabus) {
       if (completed) {
         syllabusDaysPassed++;
       }
@@ -579,15 +638,29 @@ function updateMetrics() {
   document.getElementById("val-days-status").textContent = `${totalDaysPassed} Completed / ${totalDaysRemaining} Remaining`;
   document.getElementById("val-days-subtext").textContent = `Days completed: automatically logs past days & manual checkmarks`;
 
-  // Revision days remaining after syllabus completion (31 Oct to 11 Dec 2026)
-  const startRevision = new Date("2026-10-31");
-  const endRevision = new Date("2026-12-11");
-  let revisionDaysRemaining = 0;
+  // Update total revision days in UI
+  const totalRevisionDays = Math.round((endRevision - startRevision) / (1000 * 60 * 60 * 24)) + 1;
+  const totalRevDaysEl = document.getElementById("val-total-revision-days");
+  if (totalRevDaysEl) {
+    totalRevDaysEl.textContent = totalRevisionDays;
+  }
 
+  // Dynamically update completion dates and revision phase in sidebar card
+  const syllabusDateEl = document.getElementById("sidebar-syllabus-completion-date");
+  if (syllabusDateEl) {
+    syllabusDateEl.textContent = formatTimelineDate(endSyllabus);
+  }
+
+  const revisionDatesEl = document.getElementById("sidebar-revision-phase-dates");
+  if (revisionDatesEl) {
+    revisionDatesEl.textContent = `${formatSummaryDate(startRevision)} – ${formatTimelineDate(endRevision)}`;
+  }
+
+  let revisionDaysRemaining = 0;
   if (today < startRevision) {
-    revisionDaysRemaining = 42; // hasn't started yet
+    revisionDaysRemaining = totalRevisionDays;
   } else if (today > endRevision) {
-    revisionDaysRemaining = 0; // finished
+    revisionDaysRemaining = 0;
   } else {
     revisionDaysRemaining = Math.round((endRevision - today) / (1000 * 60 * 60 * 24)) + 1;
   }
@@ -701,7 +774,7 @@ function renderCalendar() {
       labelSpan.className = "day-label";
       
       if (details.type === "leave") {
-        labelSpan.textContent = "Leave";
+        labelSpan.textContent = details.label.includes("Rest") ? "Rest" : "Leave";
       } else if (details.type === "test") {
         labelSpan.textContent = "Test";
       } else if (details.type === "danger") {
@@ -783,7 +856,7 @@ function renderTimeline() {
     } else {
       // standard subjects have Study, Danger, and Test zones
       const testDays = 1;
-      const dangerDays = (sub.id === "la") ? 0 : 2; // Linear Algebra finishes by 20 Jun without explicit Danger zone mentioned, but others have
+      const dangerDays = 2; // Every subject has a 2-day buffer/danger zone before the test
       const studyDays = totalDays - testDays - dangerDays;
 
       // Study days segment (Green)
@@ -816,17 +889,16 @@ function renderTimeline() {
     detailsRow.className = "timeline-details";
 
     if (sub.id !== "revision" && sub.id !== "mock-analysis") {
-      const dangerDays = (sub.id === "la") ? 0 : 2;
+      const dangerDays = 2;
       detailsRow.innerHTML = `
         <div class="timeline-detail-item">
           <span class="color-dot bg-green"></span>
           <span>Study Phase: ${totalDays - 1 - dangerDays} days</span>
         </div>
-        ${dangerDays > 0 ? `
         <div class="timeline-detail-item">
           <span class="color-dot bg-orange"></span>
           <span>Danger Zone: Last 2 days</span>
-        </div>` : ''}
+        </div>
         <div class="timeline-detail-item">
           <span class="color-dot bg-blue"></span>
           <span>Subject Test: Last 1 day</span>
@@ -858,8 +930,11 @@ function renderWeeklySummaries() {
   const container = document.getElementById("weekly-summaries-list");
   container.innerHTML = ""; // Clear existing list
 
-  const startTracker = new Date("2026-06-22");
-  const endTracker = new Date("2026-12-11");
+  const firstBlock = SUBJECT_BLOCKS[0];
+  const revisionBlock = SUBJECT_BLOCKS.find(sub => sub.id === "revision");
+
+  const startTracker = parseDate(firstBlock.start);
+  const endTracker = parseDate(revisionBlock.end);
   
   let current = new Date(startTracker);
   let weekNum = 1;
